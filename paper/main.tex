@@ -3,6 +3,8 @@
 \usepackage[margin=0.95in]{geometry}
 \usepackage{amsmath,amsthm,amssymb}
 \usepackage{booktabs}
+\usepackage{graphicx}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
 
 \newtheorem{theorem}{Theorem}
@@ -22,7 +24,7 @@ Even-Degree Vertices and a Linear Cutoff}
 \maketitle
 
 \begin{abstract}
-Lee's edge-graceful tree conjecture and the stronger super-edge-graceful tree conjecture concern all odd-order trees. We extend Lee and Ho's theorem for trees with three even-degree vertices to trees with exactly five or seven even-degree vertices. We also recover the three-vertex case with the same computer-assisted method. The proof combines a structural reduction, a simultaneous chain-extension lemma, and exhaustive case-split certificates checked by a standalone Python verifier. We prove a general linear cutoff: for each odd $e \ge 3$, if a counterexample to super-edge-gracefulness exists with exactly $e$ even-degree vertices, one exists on at most $23e-36$ vertices. We also give a conditional two-leaf extension that increases $e$ by two and report an exhaustive experiment on two-vertex reductions through order $17$.
+Lee's edge-graceful tree conjecture and the stronger super-edge-graceful tree conjecture concern all odd-order trees. We extend Lee and Ho's theorem for trees with three even-degree vertices to trees with exactly five or seven even-degree vertices. We also recover the three-vertex case with the same computer-assisted method. The proof combines a structural reduction, a simultaneous chain-extension lemma, and exhaustive case-split certificates checked by a standalone Python verifier. We prove a general linear cutoff: for each odd $e \ge 3$, if a counterexample to super-edge-gracefulness exists with exactly $e$ even-degree vertices, one exists on at most $23e-36$ vertices. We also give a conditional two-leaf extension that increases $e$ by two for a specified qualifying input tree and report a reproducible exhaustive experiment on two-vertex reductions through order $17$.
 \end{abstract}
 
 \section{Introduction}
@@ -39,9 +41,9 @@ f^*(v) = \sum_{u \sim v} f(uv)
 \]
 form a bijection $f^* : V(T) \to \{0, \pm 1, \pm 2, \dots, \pm h\}$. Reducing $f$ and $f^*$ modulo $2h+1$ immediately yields an edge-graceful labeling.
 
-Since $\sum_{v \in V} \deg(v) = 2(n-1)$ is even, a tree has odd order if and only if its number $e$ of even-degree vertices is odd. Lee and Ho~\cite{LeeHo2007} proved that every odd-order tree with $e = 3$ even-degree vertices is super-edge-graceful. Our main results extend this result to $e = 5$ and $e = 7$ and give a general finite cutoff for arbitrary odd $e$.
+Since $\sum_{v \in V} \deg(v) = 2(n-1)$ is even, a tree has odd order if and only if its number $e$ of even-degree vertices is odd. Mitchem and Simoson~\cite{MitchemSimoson1994} introduced the Growing Tree Algorithm, which shows in particular that every odd-order tree with $e = 1$ even-degree vertex is super-edge-graceful (see also~\cite{LeeWangNowakWei2005}). Lee, Wang, Nowak, and Wei~\cite{LeeWangNowakWei2005} stated the stronger conjecture that every odd-order tree is super-edge-graceful and formalized the sibling-leaf reduction to the irreducible part $\operatorname{irr}(T)$. Lee and Ho~\cite{LeeHo2007} subsequently proved that every odd-order tree with $e = 3$ even-degree vertices is super-edge-graceful. Our main results extend this classification to $e = 5$ and $e = 7$ and establish a general finite cutoff for arbitrary odd $e$.
 
-Lee, Su, and Wei~\cite{LeeSuWei} discuss the stronger conjecture that every odd-order tree is super-edge-graceful and construct a family satisfying it. Chung, Lee, Gao, and Schaffer~\cite{Chung2006} posed the diameter-four problem. Krop, Mutiso, and Raridan~\cite{Krop2011} established results for diameter-four caterpillars and lobsters, and Collins, Magnant, and Wang~\cite{Collins2015} developed recursive constructions using tight super-edge-graceful labelings. For ordinary edge-gracefulness, Kaplan, Lev, and Roditty~\cite{Kaplan2009} obtained an equivalent result covering odd-order trees with at most one degree-two vertex. Meng~\cite{Meng2026} extends this to at most two degree-two vertices. The results below concern super-edge-gracefulness and count vertices of all even degrees.
+Additional results on super-edge-graceful trees include Lee, Su, and Wei~\cite{LeeSuWei}, who constructed families of super-edge-graceful trees, Chung, Lee, Gao, and Schaffer~\cite{Chung2006}, who posed the diameter-four problem, Krop, Mutiso, and Raridan~\cite{Krop2011}, who established results for diameter-four caterpillars and lobsters, and Collins, Magnant, and Wang~\cite{Collins2015}, who developed recursive constructions using tight super-edge-graceful labelings. For ordinary edge-gracefulness, Kaplan, Lev, and Roditty~\cite{Kaplan2009} obtained an equivalent result covering odd-order trees with at most one degree-two vertex, and Meng~\cite{Meng2026} extended this to at most two degree-two vertices. The results below concern super-edge-gracefulness and count vertices of all even degrees.
 
 \begin{theorem}[Complete Closure for $e \in \{3, 5, 7\}$]\label{thm:main}
 Every finite tree with exactly $e \in \{3, 5, 7\}$ vertices of even degree is super-edge-graceful, and hence edge-graceful.
@@ -52,7 +54,7 @@ For every odd integer $e \ge 3$, if there exists a finite tree with exactly $e$ 
 \end{theorem}
 
 \begin{corollary}[Two-Leaf Extension]\label{cor:inf}
-A super-edge-graceful tree of order $n \ge 2e+3$ with $e$ even-degree vertices has a super-edge-graceful two-leaf extension of order $n+2$ with $e+2$ even-degree vertices. Starting from an $e=7$ tree of odd order $n \ge 17$, this condition guarantees $(n-15)/2$ successive extensions.
+Every specified super-edge-graceful tree $T$ of order $n \ge 2e+3$ with $e$ even-degree vertices admits a super-edge-graceful two-leaf extension of order $n+2$ with $e+2$ even-degree vertices. Starting from any specified $e=7$ tree of odd order $n \ge 17$, this condition guarantees $(n-15)/2$ successive extensions.
 \end{corollary}
 
 \section{Structural Reduction to Underlying Tree Shapes}
@@ -60,7 +62,7 @@ A super-edge-graceful tree of order $n \ge 2e+3$ with $e$ even-degree vertices h
 Let $T$ be a finite tree with $e \ge 3$ even-degree vertices.
 
 \subsection{Removing Sibling-Leaf Pairs}
-If two leaves $\ell_1, \ell_2$ share the same parent $v$, deleting $\ell_1$ and $\ell_2$ removes two odd-degree vertices and reduces $\deg(v)$ by $2$, preserving $e$. Conversely, by Mitchem and Simoson's Growing Tree Algorithm~\cite{MitchemSimoson1994}, attaching $\ell_1, \ell_2$ back to $v$ with edge labels $+(h+1)$ and $-(h+1)$ leaves $f^*(v)$ unchanged and gives the new leaves sums $\pm(h+1)$, preserving super-edge-gracefulness. Iterating this step yields a tree $T'$ with $e$ even-degree vertices in which every vertex has at most one leaf neighbor.
+Following the irreducible reduction $\operatorname{irr}(T)$ of Lee, Wang, Nowak, and Wei~\cite{LeeWangNowakWei2005}, if two leaves $\ell_1, \ell_2$ share the same parent $v$, deleting $\ell_1$ and $\ell_2$ removes two odd-degree vertices and reduces $\deg(v)$ by $2$, preserving $e$. Conversely, by Mitchem and Simoson's Growing Tree Algorithm~\cite{MitchemSimoson1994}, attaching $\ell_1, \ell_2$ back to $v$ with edge labels $+(h+1)$ and $-(h+1)$ leaves $f^*(v)$ unchanged and gives the new leaves sums $\pm(h+1)$, so any SEG labeling of the reduced tree extends to an SEG labeling of the original tree. Iterating this step yields a tree $T' = \operatorname{irr}(T)$ with $e$ even-degree vertices in which every vertex has at most one leaf neighbor (note that for $e = 1$, $\operatorname{irr}(T)$ is a single vertex, recovering the $e = 1$ case of~\cite{MitchemSimoson1994,LeeWangNowakWei2005}).
 
 \subsection{Shortening Chains of Leaf-Bearing Degree-3 Vertices}
 In a sibling-leaf-free tree $T'$, let $I(T')$ be the set of internal vertices ($\deg \ge 2$), $L(T')$ the set of leaves ($\deg = 1$), $d_k$ the number of degree-$k$ vertices, and $u$ the number of internal vertices with no leaf neighbor. Since every internal vertex has $0$ or $1$ leaf neighbors, $|L(T')| = |I(T')| - u$. Comparing with the handshaking identity $|L(T')| = 2 + \sum_{\deg(v) \ge 3}(\deg(v) - 2)$ yields
@@ -112,10 +114,14 @@ then the tree $T'$ obtained by simultaneously inserting a chain of $m_j$ leaf-be
 \begin{proof}
 Shift the reserved pairs to $t_1^{(j)} = h + x_j$ and $t_2^{(j)} = h + x_j + d_j$ inside $\{h+1, \dots, h+M\}$ for each $j \in S$ with $d_j > 0$. Partition the remaining magnitudes of $\{h+1, \dots, h+M\}$ arbitrarily so that each $j \in S$ with $d_j > 0$ receives $m_j - 2$ magnitudes $u_1^{(j)}, \dots, u_{m_j - 2}^{(j)}$, and each $j \in S$ with $d_j = 0$ receives $m_j$ magnitudes $u_1^{(j)}, \dots, u_{m_j}^{(j)}$.
 
-On each $e_j = (p_j, c_j)$ ($j \in S$) with old label $a = f(p_j, c_j)$, replace $(p_j, c_j)$ by $p_j - v_1 - \dots - v_{m_j} - c_j$ with pendant leaves $\ell_k$ at $v_k$, keeping $f(p_j, v_1) = a$:
+On each $e_j = (p_j, c_j)$ ($j \in S$) with old label $a = f(p_j, c_j)$, replace $(p_j, c_j)$ by the path $p_j - v_1 - \dots - v_{m_j} - c_j$ with pendant leaves $\ell_k$ attached to $v_k$ ($1 \le k \le m_j$). Keep $f(p_j, v_1) = a$, and denote the remaining spine edges by $e_k = (v_k, v_{k+1})$ for $1 \le k \le m_j - 1$ and $e_{m_j} = (v_{m_j}, c_j)$, and the leaf edges by $w_k = (v_k, \ell_k)$ for $1 \le k \le m_j$:
 \begin{itemize}
-\item If $d_j = 0$ ($f^*(c_j) = a$): assign spine edges $e_k = +u_k^{(j)}$ and leaf edges $w_k = -u_k^{(j)}$ ($1 \le k \le m_j$). Then $f^*(v_1) = a = f^*(c_j)$, $f^*(v_k) = +u_{k-1}^{(j)}$ ($2 \le k \le m_j$), $f^*(\ell_k) = -u_k^{(j)}$, and $f^*_{\text{new}}(c_j) = +u_{m_j}^{(j)}$.
-\item If $d_j > 0$: set $\sigma = \operatorname{sgn}(\Delta_j)$, spine edges $(e_1, \dots, e_{m_j}) = (\sigma t_2^{(j)}, \sigma u_1^{(j)}, \dots, \sigma u_{m_j - 2}^{(j)}, \sigma t_1^{(j)})$, and leaf edges $(w_1, \dots, w_{m_j}) = (-\sigma t_1^{(j)}, -\sigma t_2^{(j)}, -\sigma u_1^{(j)}, \dots, -\sigma u_{m_j - 2}^{(j)})$. Then $f^*(v_1) = a + \sigma(t_2^{(j)} - t_1^{(j)}) = f^*(c_j)$, $f^*(v_k) = \sigma u_{k-1}^{(j)}$ ($2 \le k \le m_j - 1$), $f^*(v_{m_j}) = \sigma t_1^{(j)}$, $f^*_{\text{new}}(c_j) = \Delta_j + \sigma t_1^{(j)} = \sigma t_2^{(j)}$, and the leaves yield $-\sigma t_1^{(j)}, -\sigma t_2^{(j)}, -\sigma u_k^{(j)}$.
+\item If $d_j = 0$ ($f^*(c_j) = a$): assign $f(e_k) = +u_k^{(j)}$ and $f(w_k) = -u_k^{(j)}$ ($1 \le k \le m_j$). Then $f^*(v_1) = a = f^*(c_j)$, $f^*(v_k) = +u_{k-1}^{(j)}$ ($2 \le k \le m_j$), $f^*(\ell_k) = -u_k^{(j)}$, and $f^*_{\text{new}}(c_j) = +u_{m_j}^{(j)}$.
+\item If $d_j > 0$: set $\sigma = \operatorname{sgn}(\Delta_j)$. For $m_j \ge 3$, assign the spine and leaf edges by
+\begin{align*}
+(f(e_1), \dots, f(e_{m_j})) &= (\sigma t_2^{(j)}, \sigma u_1^{(j)}, \dots, \sigma u_{m_j - 2}^{(j)}, \sigma t_1^{(j)}), \\
+(f(w_1), \dots, f(w_{m_j})) &= (-\sigma t_1^{(j)}, -\sigma t_2^{(j)}, -\sigma u_1^{(j)}, \dots, -\sigma u_{m_j - 2}^{(j)}).
+\end{align*} Then $f^*(v_1) = a + \sigma(t_2^{(j)} - t_1^{(j)}) = f^*(c_j)$, $f^*(v_k) = \sigma u_{k-1}^{(j)}$ ($2 \le k \le m_j - 1$), $f^*(v_{m_j}) = \sigma t_1^{(j)}$, $f^*_{\text{new}}(c_j) = \Delta_j + \sigma t_1^{(j)} = \sigma t_2^{(j)}$, and the leaves yield $-\sigma t_1^{(j)}, -\sigma t_2^{(j)}, -\sigma u_k^{(j)}$. In the boundary case $m_j = 2$, no intermediate magnitudes $u_k^{(j)}$ appear: setting $(f(e_1), f(e_2)) = (\sigma t_2^{(j)}, \sigma t_1^{(j)})$ and $(f(w_1), f(w_2)) = (-\sigma t_1^{(j)}, -\sigma t_2^{(j)})$ directly gives $f^*(v_1) = a + \sigma(t_2^{(j)} - t_1^{(j)}) = f^*(c_j)$, $f^*(v_2) = \sigma t_2^{(j)} + \sigma t_1^{(j)} - \sigma t_2^{(j)} = \sigma t_1^{(j)}$, $f^*_{\text{new}}(c_j) = \Delta_j + \sigma t_1^{(j)} = \sigma t_2^{(j)}$, and leaf sums $-\sigma t_1^{(j)}, -\sigma t_2^{(j)}$.
 \end{itemize}
 Because $T$ is rooted at $R$, no vertex is the child endpoint $c_j$ of two distinct edges in $O$, and every parent endpoint $p_j$ retains its original incident edge label $a$. Thus all extensions act independently on vertex sums, producing $\{0, \pm 1, \dots, \pm(h+M)\}$.
 \end{proof}
@@ -135,7 +141,7 @@ For each underlying shape $T_0$ with $r$ internal edges, we cover $\mathbb{Z}_{\
 
 The certificates were generated by a multithreaded C++17 simulated-annealing solver and independently verified from scratch by a standalone zero-dependency Python~3 checker (\texttt{verify\_proof.py}), which re-enumerates all underlying shapes, verifies every split is exhaustive, checks every leaf labeling and extension inequality, and performs randomized constructive tree-materialization spot-checks.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \begin{tabular}{rrrrrr}
 \toprule
@@ -166,45 +172,54 @@ For the indices with $d_j>0$, place disjoint pairs $(x_j, x_j + d_j) \subseteq \
 \]
 \end{proof}
 
-\begin{remark}[Explicit $e = 9$ Base Certificates]
-Theorem~\ref{thm:cutoff} bounds the order of a smallest $e = 9$ counterexample by $23(9) - 36 = 171$. In addition, we computed and verified rooted SEG labelings for all $1{,}526$ underlying tree shapes of $e = 9$ (\texttt{data/shapes\_e9.json}, \texttt{data/certs\_e9\_base.txt.gz}), achieving $\max d_j \le 11$ across all shapes. Thus every $e = 9$ tree with all chain lengths in $\{0\} \cup [12, \infty)$ is super-edge-graceful.
+\begin{remark}[Explicit $e = 9$ Base Certificates]\label{rem:e9}
+Theorem~\ref{thm:cutoff} bounds the order of a smallest $e = 9$ counterexample by $23(9) - 36 = 171$. In addition, we computed and verified rooted SEG labelings for all $1{,}526$ underlying tree shapes of $e = 9$ (\texttt{data/shapes\_e9.json}, \texttt{data/certs\_e9\_base.txt.gz}), achieving $\max d_j \le 11$ across all shapes (independently checked via \texttt{verify\_proof.py --base-only}; see Section~7). Thus every $e = 9$ tree with all chain lengths in $\{0\} \cup [12, \infty)$ is super-edge-graceful.
 \end{remark}
 
 \begin{proof}[Proof of Corollary~\ref{cor:inf}]
-Let $T$ be any SEG tree of order $n = 2h + 1 \ge 2e + 3$ ($h \ge e + 1$) with $e$ even-degree vertices. Partition $\{-h, \dots, -1, 1, \dots, h\}$ into the $h$ disjoint pairs $(-h, 1), (-h+1, 2), \dots, (-1, h)$, each differing by $h + 1$. The $e$ even-degree vertices block at most $e$ pairs, so at least one pair $(s, s + h + 1)$ consists of two odd-degree vertices $u, v$. Attaching leaves to $u$ and $v$ with edge labels $+(h+1)$ and $-(h+1)$ swaps their vertex sums, supplies new leaf sums $\pm(h+1)$, fixes all other sums, and increases the even-degree count to $e + 2$. After $t$ steps from an $e=7$ tree of order $n$, the next step requires $n+2t \ge 2(7+2t)+3$, or $2t \le n-17$. Thus Theorem~\ref{thm:main} and the construction guarantee $(n-15)/2$ extensions. For each fixed odd target $e\ge9$, the starting order can be made arbitrarily large by adding sibling-leaf pairs to an $e=7$ tree.
+Let $T$ be a specified SEG tree of order $n = 2h + 1 \ge 2e + 3$ ($h \ge e + 1$) with $e$ even-degree vertices. Partition $\{-h, \dots, -1, 1, \dots, h\}$ into the $h$ disjoint pairs $(-h, 1), (-h+1, 2), \dots, (-1, h)$, each differing by $h + 1$. The $e$ even-degree vertices block at most $e$ pairs, so at least one pair $(s, s + h + 1)$ consists of two odd-degree vertices $u, v$. Attaching leaves to $u$ and $v$ with edge labels $+(h+1)$ and $-(h+1)$ swaps their vertex sums, supplies new leaf sums $\pm(h+1)$, fixes all other sums, and increases the even-degree count to $e + 2$. After $t$ steps from a specified $e=7$ tree of order $n$, the next step requires $n+2t \ge 2(7+2t)+3$, or $2t \le n-17$. Thus Theorem~\ref{thm:main} and the construction guarantee $(n-15)/2$ successive extensions starting from that input tree. (By contrast, mere existence of SEG trees with any fixed odd $e$ at arbitrarily large orders already follows from Cichacz, Froncek, and Xu~\cite{Cichacz2008} by starting with the odd path $P_{e+2}$, which has $e$ degree-$2$ vertices, and repeatedly attaching sibling-leaf pairs.)
 \end{proof}
 
-\section{Experimental Evidence Toward an Unrestricted Induction}
+\section{Experimental Evidence on Two-Vertex Reductions}
 
-While Theorem~\ref{thm:main} settles fixed $e \in \{3, 5, 7\}$, an unrestricted proof of Lee's conjecture requires a reduction that does not branch exponentially in $e$. We tested a combined three-operation $2$-vertex reduction $\{R_1, R_3, R_4\}$ across all $57{,}967$ non-isomorphic odd-order trees of orders $n \in \{5, 7, 9, 11, 13, 15, 17\}$:
+While Theorem~\ref{thm:main} settles fixed $e \in \{3, 5, 7\}$ by case-splitting over underlying shapes whose count grows rapidly with $e$, we also explored a direct $2$-vertex reduction approach $\{R_1, R_3, R_4\}$ across all $57{,}967$ non-isomorphic odd-order trees (including odd paths) of orders $n \in \{5, 7, 9, 11, 13, 15, 17\}$:
 \begin{itemize}
-\item ($R_1$) \emph{Sibling-leaf removal}: delete two leaves sharing a parent (always preserves SEG).
-\item ($R_3$) \emph{Pendant-$P_2$ removal}: delete a pendant path $v_1 - v_0$ attached to $v_2$ (extends by $\pm h$ whenever $T - \{v_0, v_1\}$ admits an SEG labeling with $f^*(v_2) = 0$).
-\item ($R_4$) \emph{Two-leaf parity swap}: delete two leaves at distinct parents $u, v$ (extends by $\pm h$ whenever $T - \{\ell_1, \ell_2\}$ admits an SEG labeling with $|f^*(u) - f^*(v)| = h$).
+\item ($R_1$) \emph{Sibling-leaf removal}: delete two leaves sharing a parent. As proved in Section~2.1, any SEG labeling of the reduced tree extends to an SEG labeling of the original tree.
+\item ($R_3$) \emph{Pendant-$P_2$ removal}: delete a pendant path $v_1 - v_0$ attached to $v_2$, where $\deg(v_0) = 1$, $\deg(v_1) = 2$, and $\deg(v_2) \ge 3$. If the reduced tree $T - \{v_0, v_1\}$ admits an SEG labeling with $f^*(v_2) = 0$, assigning $f(v_2, v_1) = +h$ and $f(v_1, v_0) = -h$ (where $n = 2h+1$ is the order of $T$) extends it to an SEG labeling of $T$.
+\item ($R_4$) \emph{Two-leaf parity swap}: delete two leaves $\ell_1, \ell_2$ attached to distinct parents $u, v$. If the reduced tree $T - \{\ell_1, \ell_2\}$ admits an SEG labeling with $|f^*(u) - f^*(v)| = h$ (where $n = 2h+1$), assigning $\pm h$ to $(u, \ell_1)$ and $(v, \ell_2)$ swaps $f^*(u)$ and $f^*(v)$ and extends the labeling to $T$.
 \end{itemize}
 
-\begin{table}[h]
+For sibling-free non-path trees, we define two purely structural classes: \textbf{Class~A} consists of trees possessing at least one leaf-to-branch path $v_0 - v_1 - v_2$ with $\deg(v_0) = 1$, $\deg(v_1) = 2$, and $\deg(v_2) \ge 3$ (an $R_3$ site), and \textbf{Class~B} consists of all remaining sibling-free non-path trees (those with no $2$-edge pendant arm at any branch vertex; note that a Class~B tree may still contain $1$-edge pendant arms at branch vertices, such as the subdivided $3$-arm star with arm lengths $(1, 3, 10)$ at order $15$ or $(1, 3, 12)$ at order $17$).
+
+Our sweep procedure (\texttt{src/check\_sweep.cpp}) canonically enumerates all non-isomorphic trees of each odd order $n \in \{5, 7, 9, 11, 13, 15, 17\}$, filters out odd paths (proved SEG in~\cite{Cichacz2008}) and trees with sibling leaves (reduced by $R_1$), classifies each remaining tree into Class~A or Class~B, and searches for a valid reduction witness with $R_3$ taking strict priority over $R_4$. For $n \le 13$, every $R_3$ site is tested by exact backtracking search before falling back to $R_4$; for $n \in \{15, 17\}$, each candidate site is searched by simulated annealing (up to $2 \times 10^6$ steps across multiple restarts), and any unresolved tree is recorded as a failure. All $4{,}705$ chosen deletions and reduced SEG labelings are archived in \texttt{data/sweep\_witnesses\_n5\_n17.txt.gz} and independently verified by \texttt{verify\_sweep.py}, which re-enumerates all $57{,}967$ trees, confirms Class~A/B membership, verifies each reduced SEG labeling, and explicitly reconstructs and verifies the extended SEG labeling on $T$.
+
+\begin{table}[!htbp]
 \centering
-\begin{tabular}{rrrrrr}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrrrr}
 \toprule
-Order $n$ & Total trees & Sibling-free non-path & Covered by $R_3$ & Covered by $R_4$ fallback & Failures \\
+Order $n$ & Total trees & Sibling-free non-path & Class~A & Class~B & $R_3$ witness & $R_4$ witness & Failures \\
 \midrule
-7 & 11 & 2 & 1 & 1 & 0 \\
-9 & 47 & 9 & 6 & 3 & 0 \\
-11 & 235 & 38 & 31 & 7 & 0 \\
-13 & 1,301 & 166 & 144 & 22 & 0 \\
-15 & 7,741 & 765 & 691 & 74 & 0 \\
-17 & 48,629 & 3,725 & 3,448 & 277 & 0 \\
+5 & 3 & 0 & 0 & 0 & 0 & 0 & 0 \\
+7 & 11 & 2 & 2 & 0 & 1 & 1 & 0 \\
+9 & 47 & 9 & 8 & 1 & 6 & 3 & 0 \\
+11 & 235 & 38 & 32 & 6 & 31 & 7 & 0 \\
+13 & 1,301 & 166 & 145 & 21 & 145 & 21 & 0 \\
+15 & 7,741 & 765 & 691 & 74 & 691 & 74 & 0 \\
+17 & 48,629 & 3,725 & 3,448 & 277 & 3,448 & 277 & 0 \\
+\midrule
+Total & 57,967 & 4,705 & 4,326 & 379 & 4,322 & 383 & 0 \\
 \bottomrule
-\end{tabular}
-\caption{Exhaustive sweep of $\{R_1, R_3, R_4\}$ across all non-path odd-order trees through order $17$. Odd paths $P_{2h+1}$ are independently proved super-edge-graceful in~\cite{Cichacz2008}.}
+\end{tabular}%
+}
+\caption{Exhaustive sweep of $\{R_1, R_3, R_4\}$ across all odd-order trees through order $17$. The ``Total trees'' column includes the odd path $P_n$ (proved SEG in~\cite{Cichacz2008}). Structural classification (Class~A vs.\ Class~B) is reported separately from the verified labeling witnesses ($R_3$ vs.\ $R_4$, with $R_3$ given priority).}
 \end{table}
 
-At orders $15$ and $17$, a sharp structural dichotomy emerged: \emph{every single} sibling-free non-path tree possessing at least one pendant $P_2$ attached to a vertex $v_2$ of degree $\ge 3$ ($691/691$ at $n=15$, and $3{,}448/3{,}448$ at $n=17$) admitted an $R_3$ reduction, while every remaining tree ($74/74$ at $n=15$, and $277/277$ at $n=17$) had all pendant paths of length $\ge 3$ and admitted an $R_4$ reduction. Establishing this two-part dichotomy inductively remains an open problem.
+At orders $7$, $9$, and $11$, four Class~A trees admit no $R_3$ witness and fall back to $R_4$; at orders $13$, $15$, and $17$, every Class~A tree ($145/145$, $691/691$, and $3{,}448/3{,}448$) admitted an $R_3$ witness and every Class~B tree ($21/21$, $74/74$, and $277/277$) admitted an $R_4$ witness. Turning these moves into an inductive proof for arbitrary odd orders would require proving that the reduced tree admits an SEG labeling satisfying $f^*(v_2) = 0$ (for $R_3$) or $|f^*(u) - f^*(v)| = h$ (for $R_4$); the finite sweep confirms these conditions through order $17$ but leaves them open in general.
 
 \section{Reproducibility}
 
-All code, underlying shapes, compact binary LZMA certificates (\texttt{.bin.xz}), the Lean~4 arithmetic sanity checks (\texttt{lean/SimultaneousExtension.lean}), and the standalone verifier are archived permanently at \url{https://doi.org/10.5281/zenodo.24382630} and hosted at \url{https://github.com/salariumsegue/Lee-Conj}:
+All code, underlying shapes, compact binary LZMA certificates (\texttt{.bin.xz}), $e = 9$ base certificates, archived order-5 through order-17 sweep witnesses, Lean~4 arithmetic sanity checks (\texttt{lean/SimultaneousExtension.lean}), and standalone zero-dependency Python~3 verifiers are archived at \url{https://doi.org/10.5281/zenodo.24382630} (version \texttt{v1.1.0}) and hosted at \url{https://github.com/salariumsegue/Lee-Conj}. Certificate record formats, concrete-tree edge indexing after a chain is fixed, and a complete worked split for Shape~0 of $e = 3$ are documented in \texttt{PROOF.md}. All computational claims in this manuscript are verified by:
 {\small
 \begin{verbatim}
 python3 verify_proof.py --e 3 --shapes data/shapes_e3.json \
@@ -213,10 +228,14 @@ python3 verify_proof.py --e 5 --shapes data/shapes_e5.json \
     --certs data/certs_e5.bin.xz --spot-check 100
 python3 verify_proof.py --e 7 --shapes data/shapes_e7.json \
     --certs data/certs_e7.bin.xz --spot-check 500
+python3 verify_proof.py --e 9 --shapes data/shapes_e9.json \
+    --certs data/certs_e9_base.txt.gz --base-only
+python3 verify_sweep.py --witnesses data/sweep_witnesses_n5_n17.txt.gz
 \end{verbatim}
 }
 
 \begin{thebibliography}{99}
+\sloppy
 \bibitem{Cichacz2008}
 S.~Cichacz, D.~Froncek, and W.~Xu,
 \emph{Super edge-graceful paths},
@@ -232,6 +251,11 @@ S.-M.~Lee,
 \emph{A conjecture on edge-graceful trees},
 Scientia Ser.\ A \textbf{3} (1989), 45--57.
 
+\bibitem{LeeWangNowakWei2005}
+S.-M.~Lee, L.~Wang, K.~Nowak, and W.~Wei,
+\emph{On the edge-graceful trees conjecture},
+J.\ Combin.\ Math.\ Combin.\ Comput.\ \textbf{54} (2005), 83--98.
+
 \bibitem{LeeHo2007}
 S.-M.~Lee and Y.-S.~Ho,
 \emph{All trees of odd order with three even vertices are super edge-graceful},
@@ -246,6 +270,7 @@ Congr.\ Numer.\ \textbf{50} (1985), 231--241.
 J.~Mitchem and A.~Simoson,
 \emph{On edge-graceful and super edge-graceful labelings of graphs},
 Ars Combin.\ \textbf{37} (1994), 97--111.
+
 \bibitem{LeeSuWei}
 S.-M.~Lee, H.-H.~Su, and W.~Wei,
 \emph{On a family of the super edge-graceful trees}, conference abstract,

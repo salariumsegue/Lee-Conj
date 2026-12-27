@@ -301,6 +301,7 @@ def main():
     parser.add_argument("--certs", required=True, help="Path to certificates file (.bin.xz, .txt.gz, or .txt)")
     parser.add_argument("--spot-check", type=int, default=0, help="Number of random leaves to constructively extend and verify")
     parser.add_argument("--seed", type=int, default=42, help="PRNG seed for constructive spot-checks")
+    parser.add_argument("--base-only", action="store_true", help="Verify base rooted SEG certificates without case splits")
     args = parser.parse_args()
 
     t0 = time.time()
@@ -335,6 +336,54 @@ def main():
         shape_by_id[sh["id"]] = sh
     assert seen_canonical == expected_shapes
     print(f"[2/3] Verified all {len(shapes)} shapes in {args.shapes} match independent enumeration.")
+
+    if args.base_only:
+        print(f"[3/3] Verifying base rooted SEG certificates from {args.certs}...")
+        opener = (lambda p: gzip.open(p, "rt", encoding="ascii")) if args.certs.endswith(".gz") else (lambda p: open(p, "r", encoding="ascii"))
+        covered_ids = set()
+        global_max_d = 0
+        with opener(args.certs) as f:
+            header = f.readline().strip().split()
+            assert header[0] == "SHAPES" and int(header[1]) == len(shapes)
+            for _ in range(len(shapes)):
+                parts = f.readline().strip().split()
+                sid = int(parts[0])
+                root = int(parts[1])
+                claimed_max_d = int(parts[2])
+                k = int(parts[3])
+                labels = [int(x) for x in parts[4:]]
+                assert len(labels) == k
+                sh = shape_by_id[sid]
+                covered_ids.add(sid)
+                r = len(sh["internal_edges"])
+                state = [-(claimed_max_d + 1)] * r
+                verify_leaf(sh, state, root, labels, do_constructive=False)
+                n, edges, open_info = build_concrete_tree(sh, state)
+                sums, adj = verify_seg_direct(n, edges, labels)
+                parent = [-1] * n
+                parent[root] = root
+                q = deque([root])
+                while q:
+                    u = q.popleft()
+                    for v in adj[u]:
+                        if parent[v] == -1:
+                            parent[v] = u
+                            q.append(v)
+                actual_max_d = max(
+                    abs(sums[v if parent[u] != v else u] - labels[eidx])
+                    for eidx, _ in open_info
+                    for u, v in [edges[eidx]]
+                )
+                assert actual_max_d == claimed_max_d, f"Shape {sid}: max_d {actual_max_d} != {claimed_max_d}"
+                if actual_max_d > global_max_d:
+                    global_max_d = actual_max_d
+        assert covered_ids == set(shape_by_id.keys())
+        elapsed = time.time() - t0
+        print(
+            f"VERIFIED BASE: e={args.e} | {len(shapes)} underlying shapes | "
+            f"max d_j <= {global_max_d} across all shapes | elapsed {elapsed:.2f}s."
+        )
+        return
 
     print(f"[3/3] Verifying exhaustive case-split proof trees and terminal certificates from {args.certs}...")
     total_splits = 0
